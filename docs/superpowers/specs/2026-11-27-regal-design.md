@@ -26,7 +26,7 @@ Gimmick für usagi (XP SP3, P4 3,2 GHz HT, GeForce 7800 GTX 256 MB, 1920x1080): 
 
 ## Meine Vorschläge (korrigierbar)
 
-- **Name/Ort:** eigenes Repo `~/development/projects/regal`, Default-Branch `master`. Auf usagi nach `C:\Games\Launcher\regal\` (Exe + `boxes\`), eine Desktop-Verknüpfung "Regal".
+- **Name/Ort:** eigenes Repo `~/development/projects/games/regal` (Remote vault `maluramichael/regal.git`, Kanboard #59), Default-Branch `master`. Auf usagi nach `C:\Games\Launcher\regal\` (Exe + `boxes\`), eine Desktop-Verknüpfung "Regal".
 - **Spieleliste:** alle `.lnk` auf dem All-Users-Desktop inklusive der Gruppenordner, ohne den Ordner `Tools`. Anzeigename = Name der Verknüpfung, Gruppe = Ordnername.
 - **Start eines Spiels:** `ShellExecute` direkt auf die `.lnk`. Damit gelten Exe, Argumente, Arbeitsordner und der Image-Starter `launch.vbs` ohne eigene Logik. Danach beendet sich Regal sofort.
 - **Boxbilder:** werden auf dem Mac vorbereitet, nicht von der Exe geladen. Ein Python-Skript (uv), der **Indexer**, gleicht die Verknüpfungsnamen mit der LaunchBox-Datenbank (`Metadata.zip`) ab, nimmt "Box - 3D" (Region Deutschland vor Europa vor beliebig), sonst "Box - Front", skaliert auf ca. 256x360 (in 256x512 gepolstert) und kopiert sie per xpctl nach `boxes\`. Ohne Bild: neutrale Platzhalter-Box mit dem Namen als Text.
