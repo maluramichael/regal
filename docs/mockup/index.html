@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Regal: Mockup</title>
+<style>
+  :root { --bg1:#f4f6f8; --bg2:#d9dee4; --ink:#2b3440; --accent:#36a6e0; --h:300px; --depth:46px; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:var(--ink); user-select:none; }
+  body { background:radial-gradient(ellipse at 50% 35%, #ffffff 0%, var(--bg1) 45%, var(--bg2) 100%); }
+  body.shelf { background:linear-gradient(#3a2a1c,#21170f); color:#f1e6d6; }
+
+  /* Kopfleiste */
+  #bar { position:absolute; top:18px; left:50%; transform:translateX(-50%); display:flex; gap:4px; padding:5px; border-radius:22px;
+         background:linear-gradient(#fff,#e4e9ee); box-shadow:0 2px 6px rgba(0,0,0,.18), inset 0 1px 0 #fff; z-index:10; }
+  body.shelf #bar { background:linear-gradient(#5a4330,#3b2b1e); box-shadow:0 2px 8px rgba(0,0,0,.5); }
+  #bar button { border:0; background:transparent; padding:7px 14px; border-radius:16px; font:600 13px "Segoe UI",Tahoma,sans-serif; color:inherit; cursor:pointer; }
+  #bar button:hover { background:rgba(54,166,224,.15); }
+  #bar button.on { background:var(--accent); color:#fff; }
+  #modes { position:absolute; bottom:52px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:10; }
+  #modes button { border:1px solid rgba(0,0,0,.15); background:rgba(255,255,255,.8); padding:6px 10px; border-radius:8px; font:12px "Segoe UI",sans-serif; cursor:pointer; }
+  #modes button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  /* Coverflow */
+  #stage { position:absolute; inset:0; perspective:1400px; perspective-origin:50% 42%; }
+  #flow { position:absolute; left:50%; top:46%; transform-style:preserve-3d; }
+  .box { position:absolute; transform-style:preserve-3d; cursor:pointer; transition:filter .2s; will-change:transform; }
+  .face { position:absolute; backface-visibility:hidden; background-size:100% 100%; background-color:#556; }
+  .front { border-radius:2px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
+  .front::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 38%); }
+  .spine { filter:brightness(.82); }
+  .top,.bottom { background:#e8e8e8; }
+  .ph { display:flex; align-items:center; justify-content:center; text-align:center; padding:14px; font:700 20px/1.15 "Segoe UI",sans-serif; color:#fff;
+        text-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .ph small { display:block; font-weight:400; font-size:12px; opacity:.8; margin-top:8px; }
+  .spinetxt { writing-mode:vertical-rl; transform:rotate(180deg); display:flex; align-items:center; justify-content:center; font:700 12px "Segoe UI",sans-serif; color:#fff; white-space:nowrap; overflow:hidden; }
+  .refl { position:absolute; left:0; transform-origin:top; opacity:.28; pointer-events:none;
+          -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.9), transparent 55%); mask-image:linear-gradient(to bottom, rgba(0,0,0,.9), transparent 55%); background-size:100% 100%; }
+  body.shelf .refl { display:none; }
+  .img3d { position:absolute; background-size:contain; background-repeat:no-repeat; background-position:center bottom; }
+
+  #title { position:absolute; left:0; right:0; bottom:150px; text-align:center; font:300 30px "Segoe UI",sans-serif; letter-spacing:.5px; }
+  #sub { position:absolute; left:0; right:0; bottom:126px; text-align:center; font:13px "Segoe UI",sans-serif; opacity:.6; }
+  #hint { position:absolute; left:0; right:0; bottom:22px; text-align:center; font:12px "Segoe UI",sans-serif; opacity:.5; }
+  #arrows button { position:absolute; top:44%; width:44px; height:64px; border:0; border-radius:10px; background:rgba(54,166,224,.18); color:var(--accent); font-size:30px; cursor:pointer; }
+  #arrows .l { left:24px; } #arrows .r { right:24px; }
+
+  /* Regal-Ansicht */
+  #shelf { position:absolute; inset:70px 0 150px 0; overflow:hidden; display:none; perspective:1600px; }
+  body.shelf #shelf { display:block; } body.shelf #stage, body.shelf #arrows { display:none; }
+  .board { position:absolute; left:4%; right:4%; height:18px; background:linear-gradient(#a57a4c,#6b4a2b); box-shadow:0 8px 14px rgba(0,0,0,.55); border-radius:2px; }
+  .row { position:absolute; left:5%; right:5%; display:flex; align-items:flex-end; gap:2px; transform-style:preserve-3d; }
+  .sp { height:220px; transform-style:preserve-3d; transition:transform .18s ease-out; cursor:pointer; position:relative; flex:none; }
+  .sp:hover { transform:translateZ(36px) translateY(-6px); }
+  .sp .face { position:absolute; inset:0; }
+
+  /* Herausgenommene Box */
+  #pick { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(20,26,34,.55); z-index:20; perspective:1500px; }
+  #pick.on { display:flex; }
+  #pickbox { position:relative; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+  #pickui { position:absolute; bottom:60px; left:0; right:0; display:flex; gap:12px; justify-content:center; }
+  #pickui button { border:0; padding:12px 28px; border-radius:24px; font:600 15px "Segoe UI",sans-serif; cursor:pointer; background:#fff; color:#234; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+  #pickui button.play { background:var(--accent); color:#fff; }
+  #picktitle { position:absolute; top:60px; left:0; right:0; text-align:center; color:#fff; font:300 30px "Segoe UI",sans-serif; text-shadow:0 2px 6px rgba(0,0,0,.5); }
+  #toast { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#234; color:#fff; padding:18px 30px; border-radius:12px; font:16px "Segoe UI",sans-serif; display:none; z-index:30; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="modes">
+  <button data-m="flow" class="on">Coverflow (Wii)</button>
+  <button data-m="shelf">Regal</button>
+  <span style="width:10px"></span>
+  <button data-a="real" class="on">Box aus Front/Rücken/Rückseite</button>
+  <button data-a="img">Fertiges 3D-Bild</button>
+  <span style="width:10px"></span>
+  <button data-o="art" class="on">nur Spiele mit Box</button>
+</div>
+
+<div id="stage"><div id="flow"></div></div>
+<div id="arrows"><button class="l">‹</button><button class="r">›</button></div>
+<div id="shelf"></div>
+<div id="title"></div><div id="sub"></div>
+<div id="hint">Mausrad / Pfeiltasten: blättern · Klick auf die Mitte: Box herausnehmen · Buchstabe: springen · Esc: zurück</div>
+
+<div id="pick"><div id="picktitle"></div><div id="pickbox"></div>
+  <div id="pickui"><button class="flip">Umdrehen</button><button class="play">Spielen</button><button class="back">Zurück ins Regal</button></div></div>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const B = "boxes/";
+const GROUPS = ["Alle","Shooter","Action","Strategie","Aufbau","Wirtschaft","Rollenspiele","Rennen","Kleinspiele"];
+const GCOL = {Shooter:"#8a2d2d",Action:"#2d4f8a",Strategie:"#6a4a1e",Aufbau:"#2f6b3a",Wirtschaft:"#7a6a1a",Rollenspiele:"#4a2d6a",Rennen:"#1e6a6a",Kleinspiele:"#a0507a"};
+let group="Alle", onlyArt=true, artMode="real", mode="flow", list=[], pos=0, target=0;
+
+const H = 300, D = 46;
+function dims(g){ const a = g.art ? Math.min(Math.max(g.art.aspect,.62),.9) : .7; return {w:Math.round(H*a), h:H, d:D}; }
+function url(f){ return `url('${B}${encodeURIComponent(f)}')`; }
+
+function faceHTML(g, {w,h,d}){
+  const col = GCOL[g.group]||"#556";
+  const fr = g.art ? `<div class="face front" style="width:${w}px;height:${h}px;background-image:${url(g.art.front)};transform:translateZ(${d/2}px)"></div>`
+                   : `<div class="face front ph" style="width:${w}px;height:${h}px;background:linear-gradient(160deg,${col},#1c222b);transform:translateZ(${d/2}px)">${g.name}<small>${g.group}</small></div>`;
+  const bk = g.art && g.art.back ? `<div class="face" style="width:${w}px;height:${h}px;background-image:${url(g.art.back)};transform:rotateY(180deg) translateZ(${d/2}px)"></div>`
+                   : `<div class="face ph" style="width:${w}px;height:${h}px;background:linear-gradient(200deg,#2a313b,${col});transform:rotateY(180deg) translateZ(${d/2}px)">${g.name}<small>Rückseite fehlt</small></div>`;
+  const sp = g.art && g.art.spine ? `<div class="face spine" style="width:${d}px;height:${h}px;left:${(w-d)/2}px;background-image:${url(g.art.spine)};transform:rotateY(-90deg) translateZ(${w/2}px)"></div>`
+                   : `<div class="face spine spinetxt" style="width:${d}px;height:${h}px;left:${(w-d)/2}px;background:linear-gradient(90deg,${col},#151a21);transform:rotateY(-90deg) translateZ(${w/2}px)">${g.name}</div>`;
+  const sp2 = `<div class="face spine" style="width:${d}px;height:${h}px;left:${(w-d)/2}px;background:#2a2f36;transform:rotateY(90deg) translateZ(${w/2}px)"></div>`;
+  const tp = `<div class="face top" style="width:${w}px;height:${d}px;top:${(h-d)/2}px;transform:rotateX(90deg) translateZ(${h/2}px)"></div>`;
+  const bt = `<div class="face bottom" style="width:${w}px;height:${d}px;top:${(h-d)/2}px;transform:rotateX(-90deg) translateZ(${h/2}px)"></div>`;
+  return fr+bk+sp+sp2+tp+bt;
+}
+
+function filtered(){ return GAMES.filter(g => (group==="Alle"||g.group===group) && (!onlyArt||g.art)).sort((a,b)=>a.name.localeCompare(b.name,"de")); }
+
+function buildBar(){
+  const bar=document.getElementById("bar"); bar.innerHTML="";
+  for(const g of GROUPS){ const b=document.createElement("button"); b.textContent=g; if(g===group) b.className="on";
+    b.onclick=()=>{ group=g; rebuild(); }; bar.appendChild(b); }
+}
+
+/* ---------- Coverflow ---------- */
+const flow=document.getElementById("flow"); let nodes=[];
+function rebuildFlow(){
+  flow.innerHTML=""; nodes=list.map((g,i)=>{
+    const el=document.createElement("div"); el.className="box"; const dm=dims(g); el._dm=dm;
+    if(artMode==="img" && g.art && g.art.box3d){
+      el.innerHTML=`<div class="img3d" style="width:${dm.w*1.25}px;height:${dm.h}px;left:${-dm.w*.125}px;background-image:${url(g.art.box3d)}"></div>`;
+    } else el.innerHTML=faceHTML(g,dm);
+    // Spiegelung
+    const r=document.createElement("div"); r.className="refl";
+    r.style.cssText=`width:${dm.w}px;height:${dm.h}px;top:${dm.h+4}px;transform:translateZ(${dm.d/2}px) scaleY(-1);transform-origin:top;`+
+      (g.art ? `background-image:${url(artMode==="img"&&g.art.box3d?g.art.box3d:g.art.front)};${artMode==="img"&&g.art.box3d?"background-size:contain;background-repeat:no-repeat;background-position:center top":""}` : `background:linear-gradient(160deg,${GCOL[g.group]},#1c222b)`);
+    r.style.transform=`translateZ(${dm.d/2}px) translateY(${dm.h*2+8}px) scaleY(-1)`;
+    r.style.top="0";
+    el.appendChild(r);
+    el.onclick=()=>{ if(Math.round(pos)===i) pick(g); else target=i; };
+    flow.appendChild(el); return el; });
+}
+function layoutFlow(){
+  for(let i=0;i<nodes.length;i++){
+    const el=nodes[i], o=i-pos, a=Math.abs(o);
+    if(a>9){ el.style.display="none"; continue; } el.style.display="";
+    const c=Math.max(-1,Math.min(1,o)), {w,h}=el._dm;
+    const x=o*118 + c*150, z=-Math.min(a,1)*230 - a*18, ry=-c*62, y=a*a*1.6;
+    el.style.transform=`translate3d(${x-w/2}px,${y-h/2}px,${z}px) rotateY(${ry}deg)`;
+    el.style.zIndex=String(1000-Math.round(a*10));
+    el.style.filter = a<.5 ? "none" : `brightness(${1-Math.min(a,6)*.06})`;
+  }
+  const g=list[Math.round(pos)]; document.getElementById("title").textContent=g?g.name:"";
+  document.getElementById("sub").textContent=g?`${g.group} · ${Math.round(pos)+1} von ${list.length}`:"";
+}
+
+/* ---------- Regal ---------- */
+function rebuildShelf(){
+  const sh=document.getElementById("shelf"); sh.innerHTML="";
+  const perRow=Math.floor(window.innerWidth*.9/ (D+2)); const rows=Math.ceil(list.length/perRow);
+  const rowH=260;
+  for(let r=0;r<Math.min(rows,3);r++){
+    const top=r*rowH; const row=document.createElement("div"); row.className="row"; row.style.top=(top)+"px"; row.style.height="230px";
+    for(const g of list.slice(r*perRow,(r+1)*perRow)){
+      const dm=dims(g); const s=document.createElement("div"); s.className="sp"; s.style.width=D+"px"; s.style.height=(dm.h*.74)+"px";
+      const col=GCOL[g.group]||"#556";
+      s.innerHTML = g.art&&g.art.spine ? `<div class="face" style="background-image:${url(g.art.spine)}"></div>`
+                                         : `<div class="face spinetxt" style="background:linear-gradient(90deg,${col},#151a21)">${g.name}</div>`;
+      s.title=g.name; s.onclick=()=>pick(g); s.onmouseenter=()=>{document.getElementById("title").textContent=g.name;document.getElementById("sub").textContent=g.group;};
+      row.appendChild(s);
+    }
+    sh.appendChild(row); const bd=document.createElement("div"); bd.className="board"; bd.style.top=(top+228)+"px"; sh.appendChild(bd);
+  }
+}
+
+/* ---------- Box herausnehmen ---------- */
+let flipped=false, picked=null, rotX=-8, rotY=-24;
+function pick(g){
+  picked=g; flipped=false; rotY=-24; const pb=document.getElementById("pickbox"); const dm=dims(g);
+  const s=1.55, big={w:dm.w*s,h:dm.h*s,d:dm.d*s};
+  pb.style.width=big.w+"px"; pb.style.height=big.h+"px"; pb.innerHTML=faceHTML(g,big);
+  pb.style.transition="none"; pb.style.transform=`translateY(260px) scale(.4) rotateY(70deg)`;
+  document.getElementById("picktitle").textContent=g.name;
+  document.getElementById("pick").classList.add("on");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ pb.style.transition=""; turn(); }));
+}
+function turn(){ document.getElementById("pickbox").style.transform=`rotateX(${rotX}deg) rotateY(${rotY+(flipped?180:0)}deg)`; }
+document.querySelector("#pickui .flip").onclick=()=>{ flipped=!flipped; turn(); };
+document.querySelector("#pickui .back").onclick=()=>document.getElementById("pick").classList.remove("on");
+document.querySelector("#pickui .play").onclick=()=>{ const t=document.getElementById("toast"); t.textContent=`Regal würde jetzt „${picked.name}“ starten und sich beenden.`; t.style.display="block"; setTimeout(()=>t.style.display="none",1800); };
+let drag=null; const pickEl=document.getElementById("pick");
+pickEl.addEventListener("mousedown",e=>{ if(e.target.closest("button")) return; drag={x:e.clientX,ry:rotY}; document.getElementById("pickbox").style.transition="none"; });
+window.addEventListener("mousemove",e=>{ if(!drag) return; rotY=drag.ry+(e.clientX-drag.x)*.5; turn(); });
+window.addEventListener("mouseup",()=>{ if(drag){ drag=null; document.getElementById("pickbox").style.transition=""; } });
+
+/* ---------- Steuerung ---------- */
+function rebuild(){ list=filtered(); pos=target=Math.min(target,Math.max(0,list.length-1)); buildBar(); if(mode==="flow"){ rebuildFlow(); layoutFlow(); } else rebuildShelf(); }
+function tick(){ if(mode==="flow"){ const d=target-pos; if(Math.abs(d)>.001){ pos+=d*.16; layoutFlow(); } } requestAnimationFrame(tick); }
+window.addEventListener("wheel",e=>{ if(pickEl.classList.contains("on")||mode!=="flow") return; target=Math.max(0,Math.min(list.length-1,target+(e.deltaY>0?1:-1))); },{passive:true});
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ pickEl.classList.remove("on"); return; }
+  if(pickEl.classList.contains("on")){ if(e.key==="Enter") document.querySelector("#pickui .play").click(); if(e.key===" ") document.querySelector("#pickui .flip").click(); return; }
+  if(e.key==="ArrowRight") target=Math.min(list.length-1,target+1);
+  else if(e.key==="ArrowLeft") target=Math.max(0,target-1);
+  else if(e.key==="Enter"&&list[target]) pick(list[target]);
+  else if(/^[a-z0-9]$/i.test(e.key)){ const i=list.findIndex(g=>g.name.toLowerCase().startsWith(e.key.toLowerCase())); if(i>=0) target=i; }
+});
+document.querySelector("#arrows .l").onclick=()=>target=Math.max(0,target-1);
+document.querySelector("#arrows .r").onclick=()=>target=Math.min(list.length-1,target+1);
+document.querySelectorAll("#modes button[data-m]").forEach(b=>b.onclick=()=>{ mode=b.dataset.m; document.body.classList.toggle("shelf",mode==="shelf");
+  document.querySelectorAll("#modes button[data-m]").forEach(x=>x.classList.toggle("on",x===b)); rebuild(); });
+document.querySelectorAll("#modes button[data-a]").forEach(b=>b.onclick=()=>{ artMode=b.dataset.a;
+  document.querySelectorAll("#modes button[data-a]").forEach(x=>x.classList.toggle("on",x===b)); rebuild(); });
+document.querySelector("#modes button[data-o]").onclick=e=>{ onlyArt=!onlyArt; e.target.classList.toggle("on",onlyArt); rebuild(); };
+window.addEventListener("resize",()=>{ if(mode==="shelf") rebuildShelf(); });
+rebuild(); target=pos=Math.floor(list.length/2); layoutFlow(); tick();
+</script>
+</body>
+</html>
