@@ -55,7 +55,8 @@ Gimmick für Retro-XP-Rechner. Referenzrechner ist usagi (XP SP3, P4 3,2 GHz HT,
 - Vollbild ohne Rahmen in Desktop-Auflösung (kein Moduswechsel), heller Hintergrund wie im Vorbild, Name der mittleren Box darunter, Gruppe und Position klein darunter, VSync.
 - **Coverflow nach Mockup:** Werte aus `docs/mockup/index.html` (`layoutFlow`) sind die Vorlage: Versatz `x = o*118 + c*150`, Tiefe `z = -min(|o|,1)*230 - |o|*18`, Drehung `-c*62°`, leichte Absenkung `|o|²*1,6`, nach außen dunkler, sichtbar bis 9 Boxen je Seite, Nachziehen mit Faktor 0,16 pro Bild (o = Abstand zur Mitte, c = o begrenzt auf -1..1, Einheiten bei Boxhöhe 300).
 - Mausrad und Pfeiltasten scrollen, Klick auf eine Nachbarbox scrollt dorthin, Buchstabe springt zum ersten passenden Spiel, Leiste oben mit den Gruppen (Alle, Shooter, Aufbau, ...) zum Filtern, Esc beendet.
-- **Box herausnehmen:** Klick auf die mittlere Box (oder Enter) holt sie groß nach vorn, leicht gedreht, sodass der Rücken zu sehen ist. Ziehen mit der Maus dreht sie, Leertaste oder "Umdrehen" zeigt die Rückseite, Enter oder "Spielen" startet, Esc oder "Zurück" legt sie zurück. Doppelklick auf die mittlere Box startet sofort.
+- **Box herausnehmen (28.11., Michael: ohne Knöpfe):** Klick auf die mittlere Box (oder Enter) holt sie groß nach vorn, leicht gedreht, sodass der Rücken zu sehen ist. Ein weiterer Klick legt sie zurück, gedrückt halten und ziehen dreht sie (auch ganz herum), Leertaste dreht sie um. Doppelklick oder Enter startet, Esc legt sie zurück.
+- **Icon:** drei Boxen im Coverflow mit "R" (`res/regal.ico`, erzeugt von `tools/make_icon.py`), 16 bis 48 px als BMP, weil XP keine PNG-Icons liest.
 - **Start eines Spiels:** `ShellExecute` direkt auf die `.lnk`. Damit gelten Exe, Argumente, Arbeitsordner und der Image-Starter `launch.vbs` ohne eigene Logik. Danach beendet sich Regal sofort.
 
 ## Technik

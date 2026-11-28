@@ -14,8 +14,11 @@ APP     = src/main.c src/gfx.c src/pick.c src/texcache.c src/scan_win32.c src/st
 .PHONY: all test clean check-imports
 all: $(BUILD)/regal.exe
 
-$(BUILD)/regal.exe: $(APP) src/*.h | $(BUILD)
-	$(CC) $(CFLAGS) -Ithird_party -mwindows -o $@ $(APP) $(LDXP) -s -lopengl32 -lgdi32 -lshell32 -lole32 -lm
+$(BUILD)/res.o: res/regal.rc res/regal.ico | $(BUILD)
+	i686-w64-mingw32-windres -i $< -o $@
+
+$(BUILD)/regal.exe: $(APP) src/*.h $(BUILD)/res.o | $(BUILD)
+	$(CC) $(CFLAGS) -Ithird_party -mwindows -o $@ $(APP) $(BUILD)/res.o $(LDXP) -s -lopengl32 -lgdi32 -lshell32 -lole32 -lm
 
 # XP-Prüfung gegen die echten DLLs von usagi (xpctl get C:/WINDOWS/system32/<dll> _xpdll/)
 check-imports: $(BUILD)/regal.exe

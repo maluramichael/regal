@@ -151,8 +151,8 @@ static void draw(void) {
         sub[127] = 0;
         text_draw((W - text_width(sub, 0)) / 2, H - 130 * s, sub, 0, grey);
     }
-    const wchar_t *hint = L"Mausrad / Pfeiltasten: blättern · Klick auf die Mitte: Box herausnehmen · "
-                          L"Doppelklick: spielen · Buchstabe: springen · Esc: beenden";
+    const wchar_t *hint = L"Mausrad / Pfeiltasten: blättern · Klick: Box herausnehmen und zurücklegen · "
+                          L"Gedrückt halten: drehen · Doppelklick: spielen · Buchstabe: springen · Esc: beenden";
     text_draw((W - text_width(hint, 0)) / 2, H - 22 * s, hint, 0, grey);
 
     if (pick_active()) {
@@ -246,15 +246,11 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (!pick_active()) target = flow_clamp_target(target + ((short)HIWORD(wp) < 0 ? 1 : -1), nidx);
         return 0;
     case WM_LBUTTONDBLCLK:
-        /* Ablauf bei CS_DBLCLKS: DOWN, UP, DBLCLK, UP. Das erste DOWN hat die Box schon herausgenommen,
-           also startet ein Doppelklick auf die herausgenommene Box das Spiel. Auf Knöpfen wirkt er wie ein Klick. */
+        /* Ablauf bei CS_DBLCLKS: DOWN, UP, DBLCLK, UP. Lag die Box im Regal, hat das erste DOWN sie
+           herausgenommen; war sie draußen, hat das erste UP sie zurückgelegt. Beides endet hier im Start. */
         if (pick_active()) {
             Game *g = &games.items[pick_game()];
-            if (pick_on_button(mx, my)) {
-                if (pick_mouse(WM_LBUTTONDOWN, mx, my) == PICK_PLAY) launch(pick_game());
-            } else if (pick_on_box(mx, my, W, H, box_dims(g->fa, g->sa))) {
-                launch(pick_game());
-            }
+            if (pick_on_box(mx, my, W, H, box_dims(g->fa, g->sa))) launch(pick_game());
         } else if (nidx && box_at(mx, my) == center()) {
             launch(idx[center()]);
         }
@@ -265,7 +261,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (msg == WM_LBUTTONUP && GetCapture() == h) ReleaseCapture();
         if (pick_active()) {
             if (msg == WM_LBUTTONDOWN) SetCapture(h);
-            if (pick_mouse(msg, mx, my) == PICK_PLAY) launch(pick_game());
+            if (pick_mouse(msg, mx, my) == PICK_CLOSE) logf_("box zurück");   /* Klick legt zurück, Ziehen dreht */
             return 0;
         }
         if (msg != WM_LBUTTONDOWN) return 0;
@@ -280,8 +276,12 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             }
         {
             int b = box_at(mx, my);
-            if (b >= 0 && b == center()) pick_open(idx[b]);
-            else if (b >= 0) target = b;
+            if (b >= 0 && b == center()) {
+                pick_open(idx[b]);
+                logf_("box heraus");
+            } else if (b >= 0) {
+                target = b;
+            }
         }
         return 0;
     case WM_KEYDOWN:
@@ -404,6 +404,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
     wc.lpfnWndProc = wndproc;
     wc.hInstance = inst;
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    wc.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1));   /* res/regal.rc */
     wc.lpszClassName = L"Regal";
     RegisterClassW(&wc);
     DWORD style = windowed ? WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX : WS_POPUP;

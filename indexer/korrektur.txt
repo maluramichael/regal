@@ -14,3 +14,5 @@ Painkiller Black = 8424
 TmNations = 200493
 # zwei Kandidaten (Original und Sammlung)
 Abe's Oddysee = 8834
+# LaunchBox trifft sonst die Gold Edition (Reign of Chaos + Frozen Throne)
+Warcraft III = 802
