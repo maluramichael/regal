@@ -88,3 +88,17 @@ def test_addon_found_by_name_part(ix):
 def test_subtitle_prefers_primary_name(ix):
     m = match("Abe's Oddysee", ix)
     assert m.sure and m.game.id == "8834"
+
+
+def test_exact_name_beats_prefix_stripping(ix):
+    m = match("Sid Meier's Pirates!", ix)
+    assert m.sure and m.game.id == "602"
+
+
+def test_edition_prefers_candidate_with_more_words(ix):
+    assert match("Gothic 2 Gold", ix).game.id == "612"
+    assert match("Gothic II", ix).game.id == "611"
+
+
+def test_gold_as_first_word_stays(ix):
+    assert match("Gold Rush", ix).game.id == "621"

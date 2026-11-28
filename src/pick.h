@@ -13,5 +13,7 @@ int pick_settled(void);                                   /* Einflug fertig (fü
 void pick_update(float dt);
 void pick_draw(int w, int h, BoxDims b, unsigned tex, Rgb group, const wchar_t *title);
 int pick_mouse(UINT msg, int x, int y);                   /* PICK_PLAY, PICK_CLOSE oder PICK_NONE */
+int pick_on_button(int x, int y);
+int pick_on_box(int x, int y, int w, int h, BoxDims b);   /* grob: Rechteck der herausgenommenen Box */
 
 #endif

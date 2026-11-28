@@ -15,7 +15,7 @@ APP     = src/main.c src/gfx.c src/pick.c src/texcache.c src/scan_win32.c src/st
 all: $(BUILD)/regal.exe
 
 $(BUILD)/regal.exe: $(APP) src/*.h | $(BUILD)
-	$(CC) $(CFLAGS) -Ithird_party -mwindows -o $@ $(APP) $(LDXP) -s -lopengl32 -lgdi32 -lshell32 -lm
+	$(CC) $(CFLAGS) -Ithird_party -mwindows -o $@ $(APP) $(LDXP) -s -lopengl32 -lgdi32 -lshell32 -lole32 -lm
 
 # XP-Prüfung gegen die echten DLLs von usagi (xpctl get C:/WINDOWS/system32/<dll> _xpdll/)
 check-imports: $(BUILD)/regal.exe

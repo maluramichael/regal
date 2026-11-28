@@ -1,6 +1,6 @@
 /* Regal: Spiele vom Desktop als 3D-Boxen im Coverflow, Klick startet das Spiel.
    Parameter (zum Testen ohne Zielrechner): --window WxH --desktop DIR --boxes DIR
-   --select NAME --pick --shot DATEI.bmp --bench */
+   --select NAME --pick --shot DATEI.bmp --bench --nostart */
 #include <windows.h>
 #include <shellapi.h>
 #include <GL/gl.h>
@@ -33,7 +33,7 @@ static HWND hwnd;
 static HDC hdc;
 static HGLRC glrc;
 static wchar_t exe_dir[MAX_PATH], log_path[MAX_PATH];
-static int want_exit;
+static int want_exit, no_start;
 
 static void logf_(const char *fmt, ...) {
     char buf[512];
@@ -82,7 +82,12 @@ static char *read_text(const wchar_t *path) {
     if (f == INVALID_HANDLE_VALUE) return NULL;
     DWORD size = GetFileSize(f, NULL), got = 0;
     char *buf = size != INVALID_FILE_SIZE ? malloc(size + 1) : NULL;
-    if (buf && ReadFile(f, buf, size, &got, NULL)) buf[got] = 0;
+    if (buf && ReadFile(f, buf, size, &got, NULL)) {
+        buf[got] = 0;
+    } else {
+        free(buf);
+        buf = NULL;
+    }
     CloseHandle(f);
     return buf;
 }
@@ -192,10 +197,22 @@ static void launch(int game) {
     wglMakeCurrent(NULL, NULL);
     wglDeleteContext(glrc);
     DestroyWindow(hwnd);   /* GL und Fenster weg, bevor das Spiel startet */
-    HINSTANCE r = ShellExecuteW(NULL, L"open", lnk, NULL, NULL, SW_SHOWNORMAL);
+    /* COM und SEE_MASK_NOASYNC, weil Regal direkt danach endet (Empfehlung von Microsoft für ShellExecuteEx). */
+    CoInitialize(NULL);
+    SHELLEXECUTEINFOW sei = {0};
+    sei.cbSize = sizeof sei;
+    sei.fMask = SEE_MASK_NOASYNC;
+    sei.lpVerb = L"open";
+    sei.lpFile = lnk;
+    sei.nShow = SW_SHOWNORMAL;
     char name[400];
-    WideCharToMultiByte(CP_UTF8, 0, lnk, -1, name, sizeof name, NULL, NULL);
-    logf_("start %s -> %d", name, (int)(INT_PTR)r);
+    if (!WideCharToMultiByte(CP_UTF8, 0, lnk, -1, name, sizeof name, NULL, NULL)) name[0] = 0;
+    if (no_start) {   /* --nostart: nur protokollieren (Tests) */
+        logf_("start %s -> nicht ausgeführt (--nostart)", name);
+        ExitProcess(0);
+    }
+    BOOL ok = ShellExecuteExW(&sei);
+    logf_("start %s -> %s (%lu)", name, ok ? "ok" : "fehler", ok ? 0UL : GetLastError());
     ExitProcess(0);
 }
 
@@ -229,8 +246,15 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (!pick_active()) target = flow_clamp_target(target + ((short)HIWORD(wp) < 0 ? 1 : -1), nidx);
         return 0;
     case WM_LBUTTONDBLCLK:
+        /* Ablauf bei CS_DBLCLKS: DOWN, UP, DBLCLK, UP. Das erste DOWN hat die Box schon herausgenommen,
+           also startet ein Doppelklick auf die herausgenommene Box das Spiel. Auf Knöpfen wirkt er wie ein Klick. */
         if (pick_active()) {
-            if (pick_mouse(WM_LBUTTONDOWN, mx, my) == PICK_PLAY) launch(pick_game());
+            Game *g = &games.items[pick_game()];
+            if (pick_on_button(mx, my)) {
+                if (pick_mouse(WM_LBUTTONDOWN, mx, my) == PICK_PLAY) launch(pick_game());
+            } else if (pick_on_box(mx, my, W, H, box_dims(g->fa, g->sa))) {
+                launch(pick_game());
+            }
         } else if (nidx && box_at(mx, my) == center()) {
             launch(idx[center()]);
         }
@@ -238,9 +262,9 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_LBUTTONDOWN:
     case WM_MOUSEMOVE:
     case WM_LBUTTONUP:
+        if (msg == WM_LBUTTONUP && GetCapture() == h) ReleaseCapture();
         if (pick_active()) {
             if (msg == WM_LBUTTONDOWN) SetCapture(h);
-            if (msg == WM_LBUTTONUP) ReleaseCapture();
             if (pick_mouse(msg, mx, my) == PICK_PLAY) launch(pick_game());
             return 0;
         }
@@ -349,6 +373,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
         else if (!wcscmp(argv[i], L"--shot") && more) wcsncpy(shot, argv[++i], MAX_PATH - 1);
         else if (!wcscmp(argv[i], L"--pick")) open_pick = 1;
         else if (!wcscmp(argv[i], L"--bench")) bench = 1;
+        else if (!wcscmp(argv[i], L"--nostart")) no_start = 1;
     }
 
     int found = scan_desktop(&games, desktop);
@@ -386,9 +411,10 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
     AdjustWindowRect(&r, style, FALSE);
     hwnd = CreateWindowW(L"Regal", L"Regal", style, windowed ? CW_USEDEFAULT : 0,
                          windowed ? CW_USEDEFAULT : 0, r.right - r.left, r.bottom - r.top, NULL, NULL, inst, NULL);
-    /* Testläufe (--shot, --bench) nehmen keinen Fokus, sonst landen Tastendrücke am Rechner in Regal. */
-    ShowWindow(hwnd, shot[0] || bench ? SW_SHOWNOACTIVATE : SW_SHOW);
-    if (!shot[0] && !bench) SetForegroundWindow(hwnd);
+    /* Testläufe (--window, --shot, --bench) nehmen keinen Fokus, sonst landen Tastendrücke am Rechner in Regal. */
+    int quiet = windowed || shot[0] || bench;
+    ShowWindow(hwnd, quiet ? SW_SHOWNOACTIVATE : SW_SHOW);
+    if (!quiet) SetForegroundWindow(hwnd);
     double t_scan = now_ms();
     setup_gl();
     double t_gl = now_ms();

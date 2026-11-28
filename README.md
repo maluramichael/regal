@@ -41,9 +41,9 @@ Shortcuts are read from the group folders on the All Users desktop (folder name 
 
 ## Options for testing
 
-`regal.exe --window 1600x900 --desktop DIR --boxes DIR --select NAME --pick --shot out.bmp --bench`
+`regal.exe --window 1600x900 --desktop DIR --boxes DIR --select NAME --pick --shot out.bmp --bench --nostart`
 
-`--shot` renders until the visible boxes are loaded, saves a BMP and exits. `--bench` scrolls through all games once and writes frame times to `regal.log` next to the exe.
+`--shot` renders until the visible boxes are loaded, saves a BMP and exits. `--bench` scrolls through all games once and writes frame times to `regal.log` next to the exe. `--nostart` only logs which shortcut would be started. `--window` never takes the focus.
 
 ## License
 

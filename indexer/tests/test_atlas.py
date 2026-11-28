@@ -40,3 +40,18 @@ def test_atlas_placeholder(tmp_path):
     assert (fa, sa) == (0.0, 0.0)
     px = img.convert("RGB").getpixel((224, 40))
     assert _dist(px, (0x8A, 0x2D, 0x2D)) < _dist(px, (0x1C, 0x22, 0x2B))
+
+
+def test_landscape_spine_is_rotated(tmp_path):
+    front = _solid(tmp_path, "f.png", (200, 280), (0, 0, 255))
+    spine = _solid(tmp_path, "s.png", (280, 40), (255, 0, 0))
+    _, fa, sa = build_atlas(front, None, spine, "X", "Shooter")
+    assert sa == round(40 / 280, 3)
+
+
+def test_square_spine_is_dropped(tmp_path):
+    spine = _solid(tmp_path, "s.png", (280, 270), (255, 0, 0))
+    img, _, sa = build_atlas(None, None, spine, "X", "Shooter")
+    assert sa == 0.0
+    px = img.convert("RGB").getpixel((960, 256))
+    assert px != (255, 0, 0)

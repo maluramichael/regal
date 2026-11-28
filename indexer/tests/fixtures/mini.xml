@@ -17,6 +17,12 @@
   <Game><Name>Oddworld: Abe's Oddysee</Name><ReleaseDate>1997-09-19</ReleaseDate><DatabaseID>8834</DatabaseID><Platform>Windows</Platform></Game>
   <Game><Name>Oddworld Bundle</Name><ReleaseDate>2005-01-01</ReleaseDate><DatabaseID>8899</DatabaseID><Platform>Windows</Platform></Game>
   <GameAlternateName><AlternateName>Oddworld: Abe's Oddysee</AlternateName><DatabaseID>8899</DatabaseID></GameAlternateName>
+  <Game><Name>Pirates!</Name><ReleaseDate>1987-01-01</ReleaseDate><DatabaseID>601</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <Game><Name>Sid Meier's Pirates!</Name><ReleaseDate>2004-11-22</ReleaseDate><DatabaseID>602</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Gothic II</Name><ReleaseDate>2002-11-29</ReleaseDate><DatabaseID>611</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Gothic II: Gold Edition</Name><ReleaseDate>2005-01-01</ReleaseDate><DatabaseID>612</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Gold Rush!</Name><ReleaseDate>1988-01-01</ReleaseDate><DatabaseID>621</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <Game><Name>Rush</Name><ReleaseDate>2010-01-01</ReleaseDate><DatabaseID>622</DatabaseID><Platform>Windows</Platform></Game>
   <GameAlternateName><AlternateName>Der Herr der Ringe: Die Schlacht um Mittelerde II: Aufstieg des Hexenkönigs</AlternateName><DatabaseID>995</DatabaseID></GameAlternateName>
   <GameAlternateName><AlternateName>Die Siedler III</AlternateName><DatabaseID>5556</DatabaseID></GameAlternateName>
   <GameAlternateName><AlternateName>Crash</AlternateName><DatabaseID>900</DatabaseID></GameAlternateName>

@@ -62,6 +62,13 @@ static int hit(int i, int x, int y) {
     return x >= btn[i].x && x < btn[i].x + btn[i].w && y >= btn[i].y && y < btn[i].y + btn[i].h;
 }
 
+int pick_on_button(int x, int y) { return hit(0, x, y) || hit(1, x, y) || hit(2, x, y); }
+
+int pick_on_box(int x, int y, int w, int h, BoxDims b) {
+    float k = (float)h / FLOW_VIEW_H * 1.55f, hw = b.w * 0.5f * k, hh = b.h * 0.5f * k;
+    return x >= w * 0.5f - hw && x <= w * 0.5f + hw && y >= h * 0.5f - hh && y <= h * 0.5f + hh;
+}
+
 int pick_mouse(UINT msg, int x, int y) {
     if (msg == WM_LBUTTONDOWN) {
         if (hit(0, x, y)) { pick_flip(); return PICK_NONE; }

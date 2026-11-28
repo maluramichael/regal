@@ -37,6 +37,13 @@ def norm(name: str) -> str:
     return s.strip()
 
 
+def exact(name: str) -> str:
+    """Nur Schreibweise angleichen (Zeichen, Groß/klein, römische Zahlen), nichts streichen."""
+    s = re.sub(r"['`´’]", "", _ascii(name))
+    s = _DOTTED.sub(r"\1", s)
+    return " ".join(str(_ROMAN.get(w, w)) for w in re.sub(r"[^a-z0-9]+", " ", s).split())
+
+
 def main_title(name: str) -> str:
     """Titel ohne Untertitel: Teil vor dem ersten ' - ' oder ':'."""
     head = re.split(r" - |:", name, maxsplit=1)[0]

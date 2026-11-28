@@ -118,6 +118,10 @@ def _load(p: Path | None) -> Image.Image | None:
 def build_atlas(front: Path | None, back: Path | None, spine: Path | None,
                 name: str, group: str) -> tuple[Image.Image, float, float]:
     f, b, s = _load(front), _load(back), _load(spine)
+    if s and s.width > s.height:   # liegend gescannter Rücken: hochkant drehen, Text liest von unten nach oben
+        s = s.rotate(90, expand=True)
+    if s and s.width / s.height > 0.35:   # kein Rücken (eher Seite oder Foto): Platzhalter-Rücken
+        s = None
     fa = round(f.width / f.height, 3) if f else 0.0
     sa = round(s.width / s.height, 3) if s else 0.0
     atlas = Image.new("RGB", (W, H))

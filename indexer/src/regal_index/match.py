@@ -3,7 +3,7 @@ import difflib
 from dataclasses import dataclass
 
 from .lbdb import Game, Image
-from .names import main_title, norm, sub_title, tails
+from .names import exact, main_title, norm, sub_title, tails
 
 FUZZY_MIN = 0.88
 REGION_RANK = {"Germany": 0, "Europe": 1, "": 2, "North America": 3, "United States": 3}
@@ -18,57 +18,69 @@ class Match:
 
 @dataclass
 class Index:
+    exact: dict[str, list[Game]]
     full: dict[str, list[Game]]
     main: dict[str, list[Game]]
     sub: dict[str, list[Game]]
 
 
 def build_index(games: dict[str, Game]) -> Index:
+    ex: dict[str, list[Game]] = {}
     full: dict[str, list[Game]] = {}
     main: dict[str, list[Game]] = {}
     sub: dict[str, list[Game]] = {}
     for g in games.values():
         for n in [g.name, *g.alt_names]:
-            keys = [(norm(n), full), (main_title(n), main)] + [(t, sub) for t in tails(n)]
+            keys = [(exact(n), ex), (norm(n), full), (main_title(n), main)] + [(t, sub) for t in tails(n)]
             for key, d in keys:
                 if key and all(x.id != g.id for x in d.setdefault(key, [])):
                     d[key].append(g)
-    return Index(full, main, sub)
+    return Index(ex, full, main, sub)
 
 
-def _best(cands: list[Game]) -> Game:
-    """Mit Frontbild vor ohne, dann ältestes Jahr (Grundspiel vor Add-on)."""
+def _best(cands: list[Game], lnk_name: str = "") -> Game:
+    """Meiste Wörter der Verknüpfung im Namen ("Gothic 2 Gold" -> Gold Edition), dann mit Frontbild,
+    dann ältestes Jahr (Grundspiel vor Add-on)."""
+    words = set(exact(lnk_name).split())
+
     def key(g: Game):
+        overlap = max(len(words & set(exact(x).split())) for x in [g.name, *g.alt_names])
         has_front = any(i.type == "Box - Front" for i in g.images)
-        return (not has_front, g.year or 9999, int(g.id) if g.id.isdigit() else 0)
+        return (-overlap, not has_front, g.year or 9999, int(g.id) if g.id.isdigit() else 0)
     return min(cands, key=key)
 
 
 def match(lnk_name: str, ix: Index) -> Match:
+    def best(c: list[Game]) -> Game:
+        return _best(c, lnk_name)
+
+    e = exact(lnk_name)
+    if e in ix.exact:
+        return Match(best(ix.exact[e]), True, "exakt")
     n, m = norm(lnk_name), main_title(lnk_name)
     if n in ix.full:
-        return Match(_best(ix.full[n]), True, "name")
+        return Match(best(ix.full[n]), True, "name")
     if n in ix.main:
-        return Match(_best(ix.main[n]), True, "haupttitel")
+        return Match(best(ix.main[n]), True, "haupttitel")
     s = sub_title(lnk_name)
     if s:   # Add-on: Untertitel ist Namensteil eines Spiels, dessen Name mit dem Haupttitel beginnt
         addon = [g for g in ix.sub.get(s, []) if any(norm(x).startswith(m) for x in [g.name, *g.alt_names])]
         if addon:
-            return Match(_best(addon), True, "add-on")
+            return Match(best(addon), True, "add-on")
     if m in ix.main:
         cands = ix.main[m]
         if s:   # "Hexen - Deathkings": nur Kandidaten mit passendem Untertitel sind sicher
             fit = [g for g in cands if any(sub_title(x).startswith(s) for x in [g.name, *g.alt_names])]
             if not fit:   # Add-on ohne eigenen Eintrag, z. B. "Medal of Honor - Breakthrough"
-                return Match(_best(cands), False, "nur grundspiel gefunden")
+                return Match(best(cands), False, "nur grundspiel gefunden")
             cands = fit
-        return Match(_best(cands), True, "haupttitel beidseitig")
+        return Match(best(cands), True, "haupttitel beidseitig")
     if n in ix.sub:
         c = ix.sub[n]
         primary = [g for g in c if n in tails(g.name)]   # Treffer im Hauptnamen vor Alternativnamen
         if len(c) == 1 or len(primary) == 1:
             return Match(c[0] if len(c) == 1 else primary[0], True, "untertitel")
-        return Match(_best(c), False, f"untertitel, {len(c)} kandidaten")
+        return Match(best(c), False, f"untertitel, {len(c)} kandidaten")
     best_key, best_ratio, best_dict = None, 0.0, None
     sm = difflib.SequenceMatcher(autojunk=False)
     sm.set_seq2(n)
@@ -83,7 +95,7 @@ def match(lnk_name: str, ix: Index) -> Match:
             if r > best_ratio:
                 best_key, best_ratio, best_dict = key, r, d
     if best_key and best_ratio >= FUZZY_MIN:
-        return Match(_best(best_dict[best_key]), False, f"unscharf {best_ratio:.2f} '{best_key}'")
+        return Match(best(best_dict[best_key]), False, f"unscharf {best_ratio:.2f} '{best_key}'")
     return Match(None, False, "fehlt")
 
 
