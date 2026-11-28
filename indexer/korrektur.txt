@@ -1,0 +1,16 @@
+# Handkorrekturen für Verknüpfungen, die der Indexer nicht sicher findet.
+# Format: Verknüpfungsname = LaunchBox-Id  oder  Verknüpfungsname = bild.jpg (liegt in indexer/korrektur/)
+# Stand 28.11.2026, usagi. Ohne Eintrag bekommen die übrigen Spiele eine Platzhalter-Box.
+
+# Starter für Battlefield 2 (BF2Hub, Online-Starter)
+BF2 jetzt online spielen! = 751
+Launch Battlefield 2 with BF2Hub = 751
+Start BF2Hub = 751
+BF2 SF jetzt online spielen! = 138414
+
+Play UT2004 = 800
+Age of Empires Expansion = 22284
+Painkiller Black = 8424
+TmNations = 200493
+# zwei Kandidaten (Original und Sammlung)
+Abe's Oddysee = 8834

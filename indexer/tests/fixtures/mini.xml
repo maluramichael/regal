@@ -10,6 +10,13 @@
   <Game><Name>The Lord of the Rings: The Battle for Middle-earth II: The Rise of the Witch-king</Name><ReleaseDate>2006-11-28</ReleaseDate><DatabaseID>995</DatabaseID><Platform>Windows</Platform></Game>
   <Game><Name>Hexen: Beyond Heretic</Name><ReleaseDate>1995-10-30</ReleaseDate><DatabaseID>5242</DatabaseID><Platform>MS-DOS</Platform></Game>
   <Game><Name>Hexen: Deathkings of the Dark Citadel</Name><ReleaseDate>1996-03-31</ReleaseDate><DatabaseID>5243</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <Game><Name>Medal of Honor: Allied Assault</Name><ReleaseDate>2002-01-22</ReleaseDate><DatabaseID>3149</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Medal of Honor: Allied Assault: Spearhead</Name><ReleaseDate>2002-11-11</ReleaseDate><DatabaseID>3150</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Quake</Name><ReleaseDate>1996-06-22</ReleaseDate><DatabaseID>777</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <Game><Name>Quake Mission Pack No. 2: Dissolution of Eternity</Name><ReleaseDate>1997-03-19</ReleaseDate><DatabaseID>778</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <Game><Name>Oddworld: Abe's Oddysee</Name><ReleaseDate>1997-09-19</ReleaseDate><DatabaseID>8834</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Oddworld Bundle</Name><ReleaseDate>2005-01-01</ReleaseDate><DatabaseID>8899</DatabaseID><Platform>Windows</Platform></Game>
+  <GameAlternateName><AlternateName>Oddworld: Abe's Oddysee</AlternateName><DatabaseID>8899</DatabaseID></GameAlternateName>
   <GameAlternateName><AlternateName>Der Herr der Ringe: Die Schlacht um Mittelerde II: Aufstieg des Hexenkönigs</AlternateName><DatabaseID>995</DatabaseID></GameAlternateName>
   <GameAlternateName><AlternateName>Die Siedler III</AlternateName><DatabaseID>5556</DatabaseID></GameAlternateName>
   <GameAlternateName><AlternateName>Crash</AlternateName><DatabaseID>900</DatabaseID></GameAlternateName>

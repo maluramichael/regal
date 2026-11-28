@@ -50,16 +50,25 @@ def match(lnk_name: str, ix: Index) -> Match:
         return Match(_best(ix.full[n]), True, "name")
     if n in ix.main:
         return Match(_best(ix.main[n]), True, "haupttitel")
+    s = sub_title(lnk_name)
+    if s:   # Add-on: Untertitel ist Namensteil eines Spiels, dessen Name mit dem Haupttitel beginnt
+        addon = [g for g in ix.sub.get(s, []) if any(norm(x).startswith(m) for x in [g.name, *g.alt_names])]
+        if addon:
+            return Match(_best(addon), True, "add-on")
     if m in ix.main:
         cands = ix.main[m]
-        s = sub_title(lnk_name)
-        if s:   # "Hexen - Deathkings": Kandidaten mit passendem Untertitel bevorzugen
+        if s:   # "Hexen - Deathkings": nur Kandidaten mit passendem Untertitel sind sicher
             fit = [g for g in cands if any(sub_title(x).startswith(s) for x in [g.name, *g.alt_names])]
-            cands = fit or cands
+            if not fit:   # Add-on ohne eigenen Eintrag, z. B. "Medal of Honor - Breakthrough"
+                return Match(_best(cands), False, "nur grundspiel gefunden")
+            cands = fit
         return Match(_best(cands), True, "haupttitel beidseitig")
     if n in ix.sub:
         c = ix.sub[n]
-        return Match(_best(c), len(c) == 1, "untertitel" if len(c) == 1 else f"untertitel, {len(c)} kandidaten")
+        primary = [g for g in c if n in tails(g.name)]   # Treffer im Hauptnamen vor Alternativnamen
+        if len(c) == 1 or len(primary) == 1:
+            return Match(c[0] if len(c) == 1 else primary[0], True, "untertitel")
+        return Match(_best(c), False, f"untertitel, {len(c)} kandidaten")
     best_key, best_ratio, best_dict = None, 0.0, None
     sm = difflib.SequenceMatcher(autojunk=False)
     sm.set_seq2(n)

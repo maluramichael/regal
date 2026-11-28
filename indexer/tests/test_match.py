@@ -71,3 +71,20 @@ def test_last_name_part_is_sure(ix):
 def test_main_title_prefers_matching_subtitle(ix):
     assert match("Hexen - Deathkings", ix).game.id == "5243"
     assert match("Hexen", ix).game.id == "5242"
+
+
+def test_addon_without_own_entry_is_unsure(ix):
+    m = match("Medal of Honor - Breakthrough", ix)
+    assert m.game.id == "3149" and not m.sure
+
+
+def test_addon_found_by_name_part(ix):
+    m = match("Medal of Honor - Spearhead", ix)
+    assert m.sure and m.game.id == "3150"
+    m = match("Quake - Dissolution of Eternity", ix)
+    assert m.sure and m.game.id == "778"
+
+
+def test_subtitle_prefers_primary_name(ix):
+    m = match("Abe's Oddysee", ix)
+    assert m.sure and m.game.id == "8834"
