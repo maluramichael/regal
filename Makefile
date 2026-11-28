@@ -6,8 +6,8 @@ CFLAGS  = -std=c99 -O2 -Wall -Wextra -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -DUNI
 LDXP    = -static-libgcc -Wl,--major-os-version,5,--minor-os-version,1,--major-subsystem-version,5,--minor-subsystem-version,1
 BUILD   = build
 
-PURE    = src/flow.c
-TESTS   = $(BUILD)/test_flow.exe
+PURE    = src/flow.c src/games.c
+TESTS   = $(BUILD)/test_flow.exe $(BUILD)/test_games.exe
 
 .PHONY: all test clean
 all: $(BUILD)/regal.exe
