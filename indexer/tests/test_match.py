@@ -56,3 +56,18 @@ def test_pick_images_same_region(db):
 def test_pick_images_missing(db):
     imgs = pick_images(db["5556"])
     assert imgs == {}
+
+
+def test_subtitle_unique_is_sure(ix):
+    m = match("The Conquerors", ix)
+    assert m.sure and m.game.id == "750"
+
+
+def test_last_name_part_is_sure(ix):
+    m = match("Aufstieg des Hexenkönigs™", ix)
+    assert m.sure and m.game.id == "995"
+
+
+def test_main_title_prefers_matching_subtitle(ix):
+    assert match("Hexen - Deathkings", ix).game.id == "5243"
+    assert match("Hexen", ix).game.id == "5242"

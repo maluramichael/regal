@@ -7,6 +7,10 @@
   <Game><Name>Caesar</Name><ReleaseDate>2006-09-26</ReleaseDate><DatabaseID>101</DatabaseID><Platform>Windows</Platform></Game>
   <Game><Name>Crash Bandicoot</Name><ReleaseDate>1996-08-31</ReleaseDate><DatabaseID>900</DatabaseID><Platform>Sony Playstation</Platform></Game>
   <Game><Name>Diablo II</Name><ReleaseDate>2000-06-29</ReleaseDate><DatabaseID>759</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>The Lord of the Rings: The Battle for Middle-earth II: The Rise of the Witch-king</Name><ReleaseDate>2006-11-28</ReleaseDate><DatabaseID>995</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Hexen: Beyond Heretic</Name><ReleaseDate>1995-10-30</ReleaseDate><DatabaseID>5242</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <Game><Name>Hexen: Deathkings of the Dark Citadel</Name><ReleaseDate>1996-03-31</ReleaseDate><DatabaseID>5243</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <GameAlternateName><AlternateName>Der Herr der Ringe: Die Schlacht um Mittelerde II: Aufstieg des Hexenkönigs</AlternateName><DatabaseID>995</DatabaseID></GameAlternateName>
   <GameAlternateName><AlternateName>Die Siedler III</AlternateName><DatabaseID>5556</DatabaseID></GameAlternateName>
   <GameAlternateName><AlternateName>Crash</AlternateName><DatabaseID>900</DatabaseID></GameAlternateName>
   <GameImage><DatabaseID>749</DatabaseID><FileName>a.jpg</FileName><Type>Box - Front</Type><Region>Europe</Region></GameImage>

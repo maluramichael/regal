@@ -3,7 +3,7 @@ import difflib
 from dataclasses import dataclass
 
 from .lbdb import Game, Image
-from .names import main_title, norm
+from .names import main_title, norm, sub_title, tails
 
 FUZZY_MIN = 0.88
 REGION_RANK = {"Germany": 0, "Europe": 1, "": 2, "North America": 3, "United States": 3}
@@ -20,17 +20,20 @@ class Match:
 class Index:
     full: dict[str, list[Game]]
     main: dict[str, list[Game]]
+    sub: dict[str, list[Game]]
 
 
 def build_index(games: dict[str, Game]) -> Index:
     full: dict[str, list[Game]] = {}
     main: dict[str, list[Game]] = {}
+    sub: dict[str, list[Game]] = {}
     for g in games.values():
         for n in [g.name, *g.alt_names]:
-            for key, d in ((norm(n), full), (main_title(n), main)):
-                if key and g not in d.setdefault(key, []):
+            keys = [(norm(n), full), (main_title(n), main)] + [(t, sub) for t in tails(n)]
+            for key, d in keys:
+                if key and all(x.id != g.id for x in d.setdefault(key, [])):
                     d[key].append(g)
-    return Index(full, main)
+    return Index(full, main, sub)
 
 
 def _best(cands: list[Game]) -> Game:
@@ -48,7 +51,15 @@ def match(lnk_name: str, ix: Index) -> Match:
     if n in ix.main:
         return Match(_best(ix.main[n]), True, "haupttitel")
     if m in ix.main:
-        return Match(_best(ix.main[m]), True, "haupttitel beidseitig")
+        cands = ix.main[m]
+        s = sub_title(lnk_name)
+        if s:   # "Hexen - Deathkings": Kandidaten mit passendem Untertitel bevorzugen
+            fit = [g for g in cands if any(sub_title(x).startswith(s) for x in [g.name, *g.alt_names])]
+            cands = fit or cands
+        return Match(_best(cands), True, "haupttitel beidseitig")
+    if n in ix.sub:
+        c = ix.sub[n]
+        return Match(_best(c), len(c) == 1, "untertitel" if len(c) == 1 else f"untertitel, {len(c)} kandidaten")
     best_key, best_ratio, best_dict = None, 0.0, None
     sm = difflib.SequenceMatcher(autojunk=False)
     sm.set_seq2(n)
