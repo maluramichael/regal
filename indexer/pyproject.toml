@@ -1,0 +1,23 @@
+[project]
+name = "regal-index"
+version = "0.1.0"
+description = "Baut die Boxbilder für Regal aus der LaunchBox-Datenbank"
+authors = [
+    { name = "Michael Malura", email = "michael@malura.de" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pillow>=13.0.0",
+]
+
+[project.scripts]
+regal-index = "regal_index.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.2,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

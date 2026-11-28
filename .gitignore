@@ -1,2 +1,9 @@
 _lbdb/
 docs/mockup/boxes/
+.superpowers/
+indexer/out/
+indexer/.venv/
+__pycache__/
+*.exe
+*.o
+build/
