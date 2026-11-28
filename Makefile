@@ -9,8 +9,17 @@ BUILD   = build
 PURE    = src/flow.c src/games.c
 TESTS   = $(BUILD)/test_flow.exe $(BUILD)/test_games.exe
 
-.PHONY: all test clean
+APP     = src/main.c src/gfx.c src/pick.c src/texcache.c src/scan_win32.c src/stb_impl.c $(PURE)
+
+.PHONY: all test clean check-imports
 all: $(BUILD)/regal.exe
+
+$(BUILD)/regal.exe: $(APP) src/*.h | $(BUILD)
+	$(CC) $(CFLAGS) -Ithird_party -mwindows -o $@ $(APP) $(LDXP) -s -lopengl32 -lgdi32 -lshell32 -lm
+
+# XP-Prüfung gegen die echten DLLs von usagi (xpctl get C:/WINDOWS/system32/<dll> _xpdll/)
+check-imports: $(BUILD)/regal.exe
+	python3 tools/check_imports.py $< _xpdll
 
 $(BUILD):
 	mkdir -p $(BUILD)

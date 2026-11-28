@@ -34,6 +34,15 @@ int main(void) {
     d = box_dims(2.0f, 0.9f);
     NEAR(d.w, 285); NEAR(d.d, 90);
 
+    float cx, cy, hw, hh;
+    flow_project(flow_slot(0), box_dims(0.7f, 0.16f), 1600, 900, &cx, &cy, &hw, &hh);
+    NEAR(cx, 800); NEAR(cy, 414); NEAR(hw, 105); NEAR(hh, 150);
+    flow_project(flow_slot(0), box_dims(0.7f, 0.16f), 1920, 1080, &cx, &cy, &hw, &hh);
+    NEAR(cx, 960); NEAR(hh, 180);
+    flow_project(flow_slot(1), box_dims(0.7f, 0.16f), 1600, 900, &cx, &cy, &hw, &hh);
+    NEAR(cx, 800 + 268 * 1400.0f / 1648.0f);
+    if (!(hw < 105 && hw > 30)) { printf("FAIL Nachbar hw %f\n", (double)hw); fails++; }
+
     if (fails) { printf("%d Fehler\n", fails); return 1; }
     printf("test_flow ok\n");
     return 0;

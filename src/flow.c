@@ -25,6 +25,15 @@ int flow_clamp_target(int target, int n) {
     return target >= n ? n - 1 : target;
 }
 
+void flow_project(FlowSlot s, BoxDims b, int w, int h, float *cx, float *cy, float *hw, float *hh) {
+    /* ponytail: Drehung nur über cos(ry) genähert, reicht für Klicks auf Boxen */
+    float k = ((float)h / FLOW_VIEW_H) * FLOW_EYE / (FLOW_EYE - s.z);
+    *cx = (float)w * 0.5f + s.x * k;
+    *cy = (float)h * FLOW_AXIS_Y + (FLOW_ROW_Y + s.y) * k;
+    *hw = b.w * 0.5f * cosf(s.ry * 3.14159265f / 180.0f) * k;
+    *hh = b.h * 0.5f * k;
+}
+
 BoxDims box_dims(float fa, float sa) {
     BoxDims b;
     b.h = 300.0f;
