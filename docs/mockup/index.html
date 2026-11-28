@@ -95,7 +95,20 @@ const GCOL = {Shooter:"#8a2d2d",Action:"#2d4f8a",Strategie:"#6a4a1e",Aufbau:"#2f
 let group="Alle", onlyArt=true, artMode="real", mode="flow", list=[], pos=0, target=0;
 
 const H = 300, D = 46;
-function dims(g){ const a = g.art ? Math.min(Math.max(g.art.aspect,.62),.9) : .7; return {w:Math.round(H*a), h:H, d:D}; }
+// Echte Box: Breite aus dem Seitenverhältnis der Front, Tiefe aus dem des Rückens (Breite/Höhe).
+// Ohne Rücken: Tiefe 0,16 der Höhe (typische PC-Box). Grenzen fangen schiefe Scans ab.
+const clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+function dims(g){
+  const fa = g.art ? clamp(g.art.fa||g.art.aspect,.6,.95) : .7;
+  const sa = g.art && g.art.sa ? clamp(g.art.sa,.06,.3) : .16;
+  return {w:Math.round(H*fa), h:H, d:Math.round(H*sa)};
+}
+function measure(){
+  const jobs=[];
+  for(const g of GAMES) if(g.art) for(const [k,key] of [["front","fa"],["spine","sa"]]) if(g.art[k]) jobs.push(new Promise(ok=>{
+    const im=new Image(); im.onload=()=>{ g.art[key]=im.naturalWidth/im.naturalHeight; ok(); }; im.onerror=ok; im.src=B+encodeURIComponent(g.art[k]); }));
+  return Promise.all(jobs);
+}
 function url(f){ return `url('${B}${encodeURIComponent(f)}')`; }
 
 function faceHTML(g, {w,h,d}){
@@ -155,12 +168,12 @@ function layoutFlow(){
 /* ---------- Regal ---------- */
 function rebuildShelf(){
   const sh=document.getElementById("shelf"); sh.innerHTML="";
-  const perRow=Math.floor(window.innerWidth*.9/ (D+2)); const rows=Math.ceil(list.length/perRow);
+  const perRow=Math.floor(window.innerWidth*.9/ (D*.74+2)); const rows=Math.ceil(list.length/perRow);
   const rowH=260;
   for(let r=0;r<Math.min(rows,3);r++){
     const top=r*rowH; const row=document.createElement("div"); row.className="row"; row.style.top=(top)+"px"; row.style.height="230px";
     for(const g of list.slice(r*perRow,(r+1)*perRow)){
-      const dm=dims(g); const s=document.createElement("div"); s.className="sp"; s.style.width=D+"px"; s.style.height=(dm.h*.74)+"px";
+      const dm=dims(g); const s=document.createElement("div"); s.className="sp"; s.style.width=(dm.d*.74)+"px"; s.style.height=(dm.h*.74)+"px";
       const col=GCOL[g.group]||"#556";
       s.innerHTML = g.art&&g.art.spine ? `<div class="face" style="background-image:${url(g.art.spine)}"></div>`
                                          : `<div class="face spinetxt" style="background:linear-gradient(90deg,${col},#151a21)">${g.name}</div>`;
@@ -172,9 +185,9 @@ function rebuildShelf(){
 }
 
 /* ---------- Box herausnehmen ---------- */
-let flipped=false, picked=null, rotX=-8, rotY=-24;
+let flipped=false, picked=null, rotX=-8, rotY=24;
 function pick(g){
-  picked=g; flipped=false; rotY=-24; const pb=document.getElementById("pickbox"); const dm=dims(g);
+  picked=g; flipped=false; rotY=24; const pb=document.getElementById("pickbox"); const dm=dims(g);
   const s=1.55, big={w:dm.w*s,h:dm.h*s,d:dm.d*s};
   pb.style.width=big.w+"px"; pb.style.height=big.h+"px"; pb.innerHTML=faceHTML(g,big);
   pb.style.transition="none"; pb.style.transform=`translateY(260px) scale(.4) rotateY(70deg)`;
@@ -211,7 +224,7 @@ document.querySelectorAll("#modes button[data-a]").forEach(b=>b.onclick=()=>{ ar
   document.querySelectorAll("#modes button[data-a]").forEach(x=>x.classList.toggle("on",x===b)); rebuild(); });
 document.querySelector("#modes button[data-o]").onclick=e=>{ onlyArt=!onlyArt; e.target.classList.toggle("on",onlyArt); rebuild(); };
 window.addEventListener("resize",()=>{ if(mode==="shelf") rebuildShelf(); });
-rebuild(); target=pos=Math.floor(list.length/2); layoutFlow(); tick();
+measure().then(()=>{ rebuild(); target=pos=Math.floor(list.length/2); layoutFlow(); tick(); });
 </script>
 </body>
 </html>
