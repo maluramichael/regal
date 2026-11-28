@@ -1,0 +1,20 @@
+<?xml version="1.0" standalone="yes"?>
+<LaunchBox>
+  <Game><Name>Age of Empires II: The Age of Kings</Name><ReleaseDate>1999-09-30</ReleaseDate><DatabaseID>749</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Age of Empires II: The Conquerors</Name><ReleaseDate>2000-08-24</ReleaseDate><DatabaseID>750</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>The Settlers III</Name><ReleaseDate>1998-11-30</ReleaseDate><DatabaseID>5556</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Caesar</Name><ReleaseDate>1992-01-01</ReleaseDate><DatabaseID>100</DatabaseID><Platform>MS-DOS</Platform></Game>
+  <Game><Name>Caesar</Name><ReleaseDate>2006-09-26</ReleaseDate><DatabaseID>101</DatabaseID><Platform>Windows</Platform></Game>
+  <Game><Name>Crash Bandicoot</Name><ReleaseDate>1996-08-31</ReleaseDate><DatabaseID>900</DatabaseID><Platform>Sony Playstation</Platform></Game>
+  <Game><Name>Diablo II</Name><ReleaseDate>2000-06-29</ReleaseDate><DatabaseID>759</DatabaseID><Platform>Windows</Platform></Game>
+  <GameAlternateName><AlternateName>Die Siedler III</AlternateName><DatabaseID>5556</DatabaseID></GameAlternateName>
+  <GameAlternateName><AlternateName>Crash</AlternateName><DatabaseID>900</DatabaseID></GameAlternateName>
+  <GameImage><DatabaseID>749</DatabaseID><FileName>a.jpg</FileName><Type>Box - Front</Type><Region>Europe</Region></GameImage>
+  <GameImage><DatabaseID>101</DatabaseID><FileName>c.jpg</FileName><Type>Box - Front</Type></GameImage>
+  <GameImage><DatabaseID>759</DatabaseID><FileName>d1.jpg</FileName><Type>Box - Front</Type><Region>Germany</Region></GameImage>
+  <GameImage><DatabaseID>759</DatabaseID><FileName>d2.jpg</FileName><Type>Box - Back</Type><Region>Germany</Region></GameImage>
+  <GameImage><DatabaseID>759</DatabaseID><FileName>d3.jpg</FileName><Type>Box - Back</Type><Region>Spain</Region></GameImage>
+  <GameImage><DatabaseID>759</DatabaseID><FileName>d4.jpg</FileName><Type>Box - Front</Type><Region>North America</Region></GameImage>
+  <GameImage><DatabaseID>759</DatabaseID><FileName>d5.png</FileName><Type>Box - Spine</Type><Region>United Kingdom</Region></GameImage>
+  <GameImage><DatabaseID>759</DatabaseID><FileName>d6.png</FileName><Type>Box - 3D</Type><Region>Germany</Region></GameImage>
+</LaunchBox>

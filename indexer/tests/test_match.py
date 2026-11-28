@@ -1,0 +1,58 @@
+from pathlib import Path
+
+import pytest
+
+from regal_index.lbdb import load_db
+from regal_index.match import build_index, match, pick_images
+
+FIX = Path(__file__).parent / "fixtures" / "mini.xml"
+
+
+@pytest.fixture(scope="module")
+def db():
+    return load_db(FIX)
+
+
+@pytest.fixture(scope="module")
+def ix(db):
+    return build_index(db)
+
+
+def test_load_only_pc(db):
+    assert "900" not in db
+    assert db["5556"].alt_names == ["Die Siedler III"]
+    assert db["749"].year == 1999
+
+
+def test_exact_and_alt(ix):
+    m = match("Die Siedler III", ix)
+    assert m.sure and m.game.id == "5556"
+
+
+def test_main_title_prefers_oldest(ix):
+    m = match("Age of Empires II", ix)
+    assert m.sure and m.game.id == "749"
+
+
+def test_duplicate_prefers_with_front(ix):
+    assert match("Caesar", ix).game.id == "101"
+
+
+def test_fuzzy_is_unsure(ix):
+    m = match("Age of Empire 2", ix)
+    assert m.game is not None and not m.sure
+
+
+def test_no_console_platforms(ix):
+    assert match("Crash Bandicoot", ix).game is None
+
+
+def test_pick_images_same_region(db):
+    imgs = pick_images(db["759"])
+    assert imgs["front"].region == imgs["back"].region == "Germany"
+    assert imgs["spine"].file == "d5.png"
+
+
+def test_pick_images_missing(db):
+    imgs = pick_images(db["5556"])
+    assert imgs == {}
