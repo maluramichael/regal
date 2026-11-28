@@ -402,6 +402,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
     int frames = 0, bench_step = 0;
     double last = now_ms(), ft_min = 1e9, ft_max = 0, ft_sum = 0;
     int ft_n = 0;
+    double prof[4] = {0};   /* --bench: Upload, Zeichnen, Swap (Summen), Upload-Maximum */
     while (!want_exit) {
         MSG m;
         while (PeekMessageW(&m, NULL, 0, 0, PM_REMOVE)) {
@@ -426,17 +427,27 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
         pos = flow_step(pos, (float)target);
         pick_update(dt > 0.1f ? 0.1f : dt);
         tc_want(idx, nidx, center());
+        double tp0 = now_ms();
         tc_pump();
+        double tp1 = now_ms();
         draw();
+        double tp2 = now_ms();
+        if (bench) { prof[0] += tp1 - tp0; prof[1] += tp2 - tp1; if (tp1 - tp0 > prof[3]) prof[3] = tp1 - tp0; }
         if (shot[0] && frames > 30 && (!pick_active() || pick_settled()) && (frames > 300 || tc_loaded() >= (nidx < 19 ? nidx : 19))) {
             save_bmp(shot);
             want_exit = 1;
         }
+        double ts = now_ms();
         SwapBuffers(hdc);
+        if (bench) prof[2] += now_ms() - ts;
         if (++frames == 1)
             logf_("erstes bild nach %.0f ms (WinMain %.0f ms)", ms_since_process_start(), now_ms() - t0);
     }
-    if (bench && ft_n) logf_("bench %d bilder: min %.1f ms, mittel %.1f ms, max %.1f ms", ft_n, ft_min, ft_sum / ft_n, ft_max);
+    if (bench && ft_n) {
+        logf_("bench %d bilder: min %.1f ms, mittel %.1f ms, max %.1f ms", ft_n, ft_min, ft_sum / ft_n, ft_max);
+        logf_("bench mittel: upload %.2f ms (max %.1f), zeichnen %.2f ms, swap %.2f ms", prof[0] / frames, prof[3],
+              prof[1] / frames, prof[2] / frames);
+    }
     tc_shutdown();
     return 0;
 }
