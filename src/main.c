@@ -409,7 +409,8 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show) {
     DWORD style = windowed ? WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX : WS_POPUP;
     RECT r = {0, 0, W, H};
     AdjustWindowRect(&r, style, FALSE);
-    hwnd = CreateWindowW(L"Regal", L"Regal", style, windowed ? CW_USEDEFAULT : 0,
+    /* Vollbild immer über der Taskleiste (auf XP sonst unten ein Streifen); vor dem Spielstart wird das Fenster abgebaut. */
+    hwnd = CreateWindowExW(windowed ? 0 : WS_EX_TOPMOST, L"Regal", L"Regal", style, windowed ? CW_USEDEFAULT : 0,
                          windowed ? CW_USEDEFAULT : 0, r.right - r.left, r.bottom - r.top, NULL, NULL, inst, NULL);
     /* Testläufe (--window, --shot, --bench) nehmen keinen Fokus, sonst landen Tastendrücke am Rechner in Regal. */
     int quiet = windowed || shot[0] || bench;
