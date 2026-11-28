@@ -26,6 +26,7 @@ Gimmick für Retro-XP-Rechner. Referenzrechner ist usagi (XP SP3, P4 3,2 GHz HT,
 - 27.11.: Coverflow aus dem Mockup gefällt, das ist die Ansicht. Die Regal-Ansicht entfällt.
 - 28.11.: Spielsuche zuerst nur auf usagi (Desktop-Verknüpfungen plus Korrekturdatei). Regal ist für Retro-XP-Rechner gedacht, usagi ist der Referenzrechner.
 - Die Box ist ein echtes 3D-Modell aus Front, Rücken und Rückseite, kein fertiges "Box - 3D"-Bild.
+- 28.11.: Design in dieser Fassung freigegeben (inklusive Box herausnehmen per Klick). Umsetzungsplan: `docs/superpowers/plans/2026-11-28-regal.md`.
 
 ## Spielsuche (v1: usagi)
 
